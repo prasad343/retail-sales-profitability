@@ -1,0 +1,24 @@
+table Region
+	lineageTag: a0ae9412-59fe-5e82-ba01-ab56f180ebd4
+
+	column region
+		dataType: string
+		lineageTag: 384d371e-10c1-5e33-9bc0-c9d38ec4a6ea
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = Src_Sales,
+				    #"Selected Columns" = Table.SelectColumns(Source, {"region"}),
+				    #"Distinct Rows" = Table.Distinct(#"Selected Columns"),
+				    #"Sorted Rows" = Table.Sort(#"Distinct Rows", {{"region", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	annotation PBI_ResultType = Table
+

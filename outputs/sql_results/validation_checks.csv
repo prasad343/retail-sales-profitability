@@ -1,0 +1,10 @@
+check_name,failed_rows
+row_count_is_2569,0
+duplicate_line_id,0
+null_or_blank_region_category_product,0
+month_not_matching_order_date,0
+profit_not_equal_sales_minus_cost,0
+non_positive_quantity_or_sales,0
+discount_outside_0_to_1,0
+orders_with_multiple_regions,0
+dates_outside_2024_2025,0

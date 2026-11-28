@@ -1,0 +1,256 @@
+table Sales
+	lineageTag: 4a461790-a8df-523d-801a-3e1389cbd516
+
+	/// Sales after discount (USD).
+	measure 'Net Sales' = SUM(Sales[sales])
+		formatString: \$#,0
+		displayFolder: 1 Core KPIs
+		lineageTag: c981be18-2dee-5b00-89e0-206258b550ff
+
+	/// Net sales minus cost of goods.
+	measure 'Total Profit' = SUM(Sales[profit])
+		formatString: \$#,0
+		displayFolder: 1 Core KPIs
+		lineageTag: e688067d-8c19-5cd9-83f5-83ce2099918a
+
+	measure 'Total Cost' = SUM(Sales[cost])
+		formatString: \$#,0
+		displayFolder: 1 Core KPIs
+		lineageTag: ec64e982-5cc9-5642-a9e6-6d35d1d08233
+
+	/// Total profit / net sales (aggregate, not an average of row margins).
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Net Sales])
+		formatString: 0.00%
+		displayFolder: 1 Core KPIs
+		lineageTag: 84b0a740-fc0d-50c0-8883-606a9d07ac7c
+
+	measure Orders = DISTINCTCOUNT(Sales[order_id])
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: bb2ba009-16cb-5087-bdbc-77cf741e5b5f
+
+	measure 'Order Lines' = COUNTROWS(Sales)
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: ecaadc80-0ded-55f3-b10c-6cd16b4c42e5
+
+	measure 'Units Sold' = SUM(Sales[quantity])
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 05ae836c-862a-5e2a-832e-d83ae59d12c7
+
+	measure 'Avg Order Value' = DIVIDE([Net Sales], [Orders])
+		formatString: \$#,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: 32197297-3524-5da8-87f5-a5cd6c9b1a5a
+
+	/// Sales-weighted average discount.
+	measure 'Avg Discount %' = DIVIDE(SUMX(Sales, Sales[discount] * Sales[sales]), [Net Sales])
+		formatString: 0.00%
+		displayFolder: 2 Discount & Loss
+		lineageTag: 71c60fbc-5adf-5467-8eed-8466b8fc8e79
+
+	/// Order lines with negative profit.
+	measure 'Loss-making Lines' = CALCULATE(COUNTROWS(Sales), Sales[profit] < 0)
+		formatString: #,0
+		displayFolder: 2 Discount & Loss
+		lineageTag: 2787ef79-ca18-5a43-a1d3-1c9b12dcf6ed
+
+	measure 'Loss Line Rate' = DIVIDE([Loss-making Lines], [Order Lines])
+		formatString: 0.00%
+		displayFolder: 2 Discount & Loss
+		lineageTag: ec30c184-ff23-5c52-af61-78bcffe720bf
+
+	/// Total profit of loss-making lines (negative).
+	measure 'Loss Value' = CALCULATE(SUM(Sales[profit]), Sales[profit] < 0)
+		formatString: \$#,0
+		displayFolder: 2 Discount & Loss
+		lineageTag: f27697b0-da98-5da0-94fe-1f6cf32f9809
+
+	measure 'Net Sales PY' = CALCULATE([Net Sales], SAMEPERIODLASTYEAR(Calendar[Date]))
+		formatString: \$#,0
+		displayFolder: 3 Time Intelligence
+		lineageTag: 62b125e3-85fb-5591-a30c-c5f39fb79336
+
+	measure 'Net Sales YoY %' = DIVIDE([Net Sales] - [Net Sales PY], [Net Sales PY])
+		formatString: 0.00%
+		displayFolder: 3 Time Intelligence
+		lineageTag: fb260024-ebee-5371-b311-66e03b440c0d
+
+	measure 'Net Sales MoM %' =
+			VAR Prev = CALCULATE([Net Sales], DATEADD(Calendar[Date], -1, MONTH))
+			RETURN DIVIDE([Net Sales] - Prev, Prev)
+		formatString: 0.00%
+		displayFolder: 3 Time Intelligence
+		lineageTag: 2dfeacc1-7ffa-5c53-9282-2eb15f12d9af
+
+	/// Average monthly net sales over the latest 3 months.
+	measure 'Net Sales 3M Avg' = DIVIDE(CALCULATE([Net Sales], DATESINPERIOD(Calendar[Date], MAX(Calendar[Date]), -3, MONTH)), 3)
+		formatString: \$#,0
+		displayFolder: 3 Time Intelligence
+		lineageTag: acf48475-1fb9-5ce1-ad33-7b1cf1907db0
+
+	measure 'Cumulative Profit' = CALCULATE([Total Profit], FILTER(ALLSELECTED(Calendar[Year Month]), Calendar[Year Month] <= MAX(Calendar[Year Month])))
+		formatString: \$#,0
+		displayFolder: 3 Time Intelligence
+		lineageTag: b163393e-f205-5d36-a323-84736edf7e7e
+
+	measure 'Net Sales Share %' = DIVIDE([Net Sales], CALCULATE([Net Sales], ALLSELECTED()))
+		formatString: 0.00%
+		displayFolder: 4 Ranking & Share
+		lineageTag: e5fc8466-b567-56ea-bf50-05b2a33074b4
+
+	measure 'Profit Share %' = DIVIDE([Total Profit], CALCULATE([Total Profit], ALLSELECTED()))
+		formatString: 0.00%
+		displayFolder: 4 Ranking & Share
+		lineageTag: 4b7bee89-4108-54c6-b548-315dc708ab86
+
+	measure 'Product Profit Rank' = RANKX(ALLSELECTED(Product[product]), [Total Profit], , DESC, Dense)
+		formatString: #,0
+		displayFolder: 4 Ranking & Share
+		lineageTag: 4f599ced-82d1-5f79-a25c-8311a9307367
+
+	/// Margin minus the all-data company margin.
+	measure 'Margin vs Company (pts)' = [Profit Margin %] - CALCULATE([Profit Margin %], ALL(Sales), ALL(Product), ALL(Region), ALL(Calendar))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 4 Ranking & Share
+		lineageTag: 878b886e-6eb5-5f6d-8ccc-33bdcf290e9b
+
+	column line_id
+		dataType: string
+		lineageTag: 25f3e3d9-4b99-57da-9dad-b4bb563b3e5f
+		summarizeBy: none
+		sourceColumn: line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: ba3f3014-8514-5748-9db5-f4cdeda5b1e0
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c27e4cf6-4cf7-5b7d-a074-e75e7db5eb7c
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		lineageTag: 51bfa15b-de58-56cd-b244-95b48f332398
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		isHidden
+		lineageTag: 0b4029bb-0c7f-57a7-93a6-a7c5ebc3ca97
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		isHidden
+		lineageTag: 367d99ac-5c1f-5ba3-bfca-e374b39c2e19
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		isHidden
+		lineageTag: 9f0a21b1-8d40-5196-8c68-4c6b7600de0d
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3b8c751c-79a5-50b2-adf5-5e5d1290851c
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount
+		dataType: double
+		formatString: 0%
+		lineageTag: 9dfd0b06-b8cf-5747-a2c5-ab318b51282e
+		summarizeBy: none
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 11e9f9b9-be41-57b6-9f4d-dd9cb94ca197
+		summarizeBy: none
+		sourceColumn: sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 77383501-5d7c-5944-8444-830e64dd79a9
+		summarizeBy: none
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column profit
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 5b517f65-e0bb-5ad1-aa5a-6709c07436fa
+		summarizeBy: none
+		sourceColumn: profit
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_band
+		dataType: string
+		lineageTag: a52f2691-591d-5bcb-8dd6-c49a3e40b9d1
+		summarizeBy: none
+		sourceColumn: discount_band
+		sortByColumn: discount_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c01d8833-9ee8-5a25-8920-549143f1fdfe
+		summarizeBy: none
+		sourceColumn: discount_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Src_Sales,
+				    #"Added Discount Band" = Table.AddColumn(Source, "discount_band", each if [discount] >= 0.2 then "20%+" else if [discount] >= 0.1 then "10-19%" else "0-9%", type text),
+				    #"Added Band Order" = Table.AddColumn(#"Added Discount Band", "discount_band_order", each if [discount] >= 0.2 then 3 else if [discount] >= 0.1 then 2 else 1, Int64.Type)
+				in
+				    #"Added Band Order"
+
+	annotation PBI_ResultType = Table
+

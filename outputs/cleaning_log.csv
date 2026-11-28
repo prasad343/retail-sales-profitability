@@ -1,0 +1,13 @@
+step,rows_affected
+raw rows loaded,2604
+text standardised in region,23
+text standardised in category,20
+text standardised in product,18
+dates converted from DD-Mon-YYYY,82
+money text converted to numbers,72
+discount percentages converted,45
+missing month rebuilt,51
+missing profit rebuilt,40
+missing region filled from sibling order line,30
+exact duplicate lines removed,35
+clean rows written,2569

@@ -1,0 +1,12 @@
+relationship 5ca5e81c-e8fc-57c7-b23a-c1484182095e
+	fromColumn: Sales.order_date
+	toColumn: Calendar.Date
+
+relationship 290f0bd2-98f0-54a2-bf3a-270ee98b2807
+	fromColumn: Sales.product
+	toColumn: Product.product
+
+relationship 50d6ebb0-bd66-51de-a058-6f021c36c332
+	fromColumn: Sales.region
+	toColumn: Region.region
+

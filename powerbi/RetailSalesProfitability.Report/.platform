@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "RetailSalesProfitability"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "70dc80bb-b02c-516a-bb24-8fdd43328f75"
+  }
+}

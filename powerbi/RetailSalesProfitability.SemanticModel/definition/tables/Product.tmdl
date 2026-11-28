@@ -1,0 +1,32 @@
+table Product
+	lineageTag: d154031b-5566-58ee-bb2c-87fc4bb6fd8b
+
+	column product
+		dataType: string
+		lineageTag: f77f5ece-fd31-5eda-9090-4b583d592939
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 8590fbef-38a8-5fdc-8f81-673f8ec59465
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Src_Sales,
+				    #"Selected Columns" = Table.SelectColumns(Source, {"product", "category"}),
+				    #"Distinct Rows" = Table.Distinct(#"Selected Columns"),
+				    #"Sorted Rows" = Table.Sort(#"Distinct Rows", {{"product", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	annotation PBI_ResultType = Table
+

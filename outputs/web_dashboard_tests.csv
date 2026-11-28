@@ -1,0 +1,10 @@
+check,status,detail
+tab renders: Overview,PASS,
+tab renders: Products,PASS,
+tab renders: Discounts,PASS,
+tab renders: Regions & Trends,PASS,
+tab renders: Findings,PASS,
+unfiltered KPIs equal pandas/SQL,PASS,"{'Net sales': '$1,055,174', 'Profit': '$123,732', 'Profit margin': '11.73%', 'Orders': '1,800', 'Avg order value': '$586.21', 'Loss-making lines': '217'}"
+Year=2025 + Category=Technology KPIs equal pandas,PASS,"{'Net sales': '$277,291', 'Profit': '$35,457', 'Profit margin': '12.79%', 'Orders': '312', 'Avg order value': '$888.75', 'Loss-making lines': '22'} expected {'sales': np.float64(277290.61), 'profit': np.float64(35457.32), 'margin': np.float64(12.78706119907919), 'orders': 312, 'loss': 22}"
+click-to-filter on chart works,PASS,bar click -> {'region': 'West'} (orders 590.0); legend click -> {'category': 'Technology'}
+no JavaScript console errors,PASS,

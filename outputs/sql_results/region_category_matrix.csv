@@ -1,0 +1,13 @@
+region,category,sales,profit,margin_pct
+Central,Technology,121385.29,14241.14,11.73
+Central,Furniture,93876.41,8810.40,9.39
+Central,Office Supplies,8101.37,2115.35,26.11
+East,Technology,140568.98,18673.52,13.28
+East,Furniture,114706.51,10209.65,8.90
+East,Office Supplies,10369.39,2822.09,27.22
+South,Technology,100449.39,13149.85,13.09
+South,Furniture,96972.13,9023.22,9.30
+South,Office Supplies,7918.86,2099.52,26.51
+West,Technology,209422.07,26479.18,12.64
+West,Furniture,139442.84,12927.44,9.27
+West,Office Supplies,11960.86,3180.59,26.59

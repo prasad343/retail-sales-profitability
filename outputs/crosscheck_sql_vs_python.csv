@@ -1,0 +1,8 @@
+table,rows,status,detail
+kpi_summary,1,PASS,7 columns compared
+category_performance,3,PASS,4 columns compared
+region_performance,4,PASS,4 columns compared
+monthly_trend,24,PASS,3 columns compared
+yearly_summary,2,PASS,4 columns compared
+discount_impact,3,PASS,4 columns compared
+region_category_matrix,12,PASS,5 columns compared
